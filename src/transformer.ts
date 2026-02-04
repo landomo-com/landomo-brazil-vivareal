@@ -1,5 +1,37 @@
-import { StandardProperty } from '@landomo/core';
 import { BrazilListing, VivaRealListingItem } from './types';
+
+// StandardProperty type (normally from @landomo/core)
+export interface StandardProperty {
+  title: string;
+  price: number;
+  currency: string;
+  property_type: string;
+  transaction_type: string;
+  location: {
+    address: string;
+    city: string;
+    state?: string;
+    postal_code?: string;
+    country: string;
+    coordinates?: {
+      lat: number;
+      lon: number;
+    };
+  };
+  details: {
+    bedrooms: number;
+    bathrooms: number;
+    sqm: number;
+    rooms: number;
+  };
+  features: string[];
+  amenities: Record<string, boolean>;
+  country_specific: Record<string, any>;
+  images: string[];
+  description: string;
+  url: string;
+  status: string;
+}
 
 /**
  * Transform VivaReal API response to standardized format
@@ -70,10 +102,10 @@ export function transformToStandard(brazilListing: BrazilListing): StandardPrope
  * Parse VivaReal API listing item to BrazilListing
  */
 export function parseVivaRealListing(item: VivaRealListingItem): BrazilListing {
-  const listing = item.listing || {};
-  const account = item.account || {};
+  const listing = item.listing || ({} as any);
+  const account = item.account || ({} as any);
   const medias = item.medias || [];
-  const link = item.link || {};
+  const link = item.link || ({} as any);
 
   // Extract pricing
   const pricingInfos = listing.pricingInfos || [];

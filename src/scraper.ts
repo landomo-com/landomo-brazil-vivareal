@@ -1,7 +1,6 @@
 import axios, { AxiosInstance } from 'axios';
-import { sendToCoreService } from '@landomo/core';
 import { config, STATE_MAP, PROPERTY_TYPE_MAP, INCLUDE_FIELDS } from './config';
-import { transformToStandard, parseVivaRealListing } from './transformer';
+import { transformToStandard, parseVivaRealListing, StandardProperty } from './transformer';
 import {
   VivaRealSearchParams,
   VivaRealSearchResult,
@@ -204,6 +203,43 @@ export class VivaRealScraper {
 }
 
 /**
+ * Send property to Landomo Core Service
+ * (Replaces @landomo/core sendToCoreService)
+ */
+async function sendToCoreService(payload: {
+  portal: string;
+  portal_id: string;
+  country: string;
+  data: StandardProperty;
+  raw_data: any;
+}): Promise<void> {
+  if (!config.apiKey) {
+    if (config.debug) {
+      console.log('Skipping Core Service upload (no API key)');
+    }
+    return;
+  }
+
+  try {
+    await axios.post(
+      `${config.apiUrl}/properties/ingest`,
+      payload,
+      {
+        headers: {
+          Authorization: `Bearer ${config.apiKey}`,
+          'Content-Type': 'application/json',
+        },
+      }
+    );
+  } catch (error) {
+    if (axios.isAxiosError(error)) {
+      console.error('Core Service Error:', error.response?.status, error.response?.data);
+    }
+    throw error;
+  }
+}
+
+/**
  * Main scraper function
  */
 async function scrape() {
@@ -292,5 +328,3 @@ function sleep(ms: number): Promise<void> {
 if (require.main === module) {
   scrape();
 }
-
-export { scrape, VivaRealScraper };
